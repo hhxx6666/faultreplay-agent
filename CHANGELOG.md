@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.2.0-rc.1
+## v0.2.0
+
+Released from v0.2.0-rc.1 without code changes.
 
 - Each export is isolated by run ID. Reusing an output directory after a report-only run makes `current.json` point only to the new report.
 - Print absolute paths with `faultreplay current report` and `faultreplay current regression`. Update integrations that assume `<output>/test_regression.py` is the latest export.
@@ -11,7 +13,7 @@ Build and try the candidate from this checkout.
 
 ```sh
 python -m pip wheel --no-deps --wheel-dir dist .
-python -m pip install "./dist/faultreplay_agent-0.2.0rc1-py3-none-any.whl[test]"
+python -m pip install "./dist/faultreplay_agent-0.2.0-py3-none-any.whl[test]"
 faultreplay demo
 faultreplay current report
 ```

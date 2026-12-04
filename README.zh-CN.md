@@ -13,7 +13,7 @@ faultreplay demo
 
 需要 Python 3.11 或更新版本。安装完成后，演示和测试均可离线运行，无需 API Key。
 
-[v0.2.0-rc.1 变更记录](CHANGELOG.md) · [走廊灯演示证据](docs/corridor-demo.md)
+[v0.2.0 变更记录](CHANGELOG.md) · [走廊灯演示证据](docs/corridor-demo.md)
 
 ```text
 Original log: 15 records (13 replay inputs)

@@ -13,7 +13,7 @@ faultreplay demo
 
 Python 3.11 or newer. Once installed, both the demo and the tests run offline — no API key needed.
 
-[Changes in v0.2.0-rc.1](CHANGELOG.md) · [Corridor demo evidence](docs/corridor-demo.md)
+[Changes in v0.2.0](CHANGELOG.md) · [Corridor demo evidence](docs/corridor-demo.md)
 
 ```text
 Original log: 15 records (13 replay inputs)
