@@ -3,7 +3,7 @@
 ## v0.2.0-rc.1
 
 - Each export is isolated by run ID. Reusing an output directory after a report-only run makes `current.json` point only to the new report.
-- Resolve current artifact paths with `faultreplay current report` and `faultreplay current regression`. Update integrations that assume `<output>/test_regression.py` is the latest export.
+- Print absolute paths with `faultreplay current report` and `faultreplay current regression`. Update integrations that assume `<output>/test_regression.py` is the latest export.
 - Set `--replay-repeats` to require more matching replays per decision. Reports show the observed reproduction rate and the offline benchmark compares the reducer with ddmin on seeded synthetic cases.
 - A separate CI job installs the candidate wheel in a clean environment. It runs the offline demo and the regression discovered through the manifest, then attaches the wheel and example bundle to that workflow run.
 

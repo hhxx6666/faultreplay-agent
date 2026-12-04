@@ -77,7 +77,7 @@ faultreplay reduce --events events.jsonl --initial-state initial_state.json --as
 
 每次运行将报告和可选的 pytest 回归包写入 `--output` 下的 `.runs/<run-id>/`。本轮文件写完后才更新 `current.json`，清单里的路径相对于输出目录。此前的运行仍可按运行 ID 查阅。只生成诊断报告时，当前清单只列出本轮报告。发布失败时，上一份清单继续指向完整产物。
 
-`faultreplay current report --output replay-result` 打印当前报告路径。`faultreplay current regression --output replay-result` 打印 CI 应运行的测试路径，当清单只有诊断报告时返回 `1`，标准输出为空。复用 v0.1 创建的目录时请从清单取产物，原来直接写在输出根目录中的文件仍在原位。
+`faultreplay current report --output replay-result` 打印当前报告的绝对路径。`faultreplay current regression --output replay-result` 打印 CI 应运行的测试的绝对路径，当清单只有诊断报告时返回 `1`，标准输出为空。两个命令均可接收相对的输出目录。复用 v0.1 创建的目录时请从清单取产物，原来直接写在输出根目录中的文件仍在原位。
 
 ## 模型与回放预算
 

@@ -79,7 +79,7 @@ faultreplay reduce --events events.jsonl --initial-state initial_state.json --as
 
 Each run writes its report and optional pytest bundle under `.runs/<run-id>/` inside `--output`. FaultReplay updates `current.json` after every file in that run is ready. The manifest lists paths relative to the output directory. Older runs remain available by their run IDs. A report-only run publishes just the new report in the manifest. If publication fails, the previous manifest still points to its complete run.
 
-Use `faultreplay current report --output replay-result` to print the current report path. Use `faultreplay current regression --output replay-result` to print the test path for CI. The latter exits `1` with no path on standard output when the manifest contains only a report. If you reuse a directory created by v0.1, select files through the manifest. Legacy flat files stay where they were originally written.
+Use `faultreplay current report --output replay-result` to print the absolute path to the current report. Use `faultreplay current regression --output replay-result` to print the absolute path to the test for CI. Both commands accept a relative output directory. The latter exits `1` with no path on standard output when the manifest contains only a report. If you reuse a directory created by v0.1, select files through the manifest. Legacy flat files stay where they were originally written.
 
 ## Models and replay budget
 

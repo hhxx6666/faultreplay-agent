@@ -102,13 +102,14 @@ def test_missing_cli_model_falls_back_and_reports_budget(tmp_path):
     assert "could not load" in report
 
 
-def test_reused_output_points_only_to_the_current_run(tmp_path, capsys):
+def test_reused_output_points_only_to_the_current_run(tmp_path, capsys, monkeypatch):
     output = tmp_path / "shared output"
-    args = ["demo", "--output", str(output)]
+    monkeypatch.chdir(tmp_path)
+    args = ["demo", "--output", output.name]
     assert main(args) == 0
     first = published_files(output)
     capsys.readouterr()
-    assert main(["current", "regression", "--output", str(output)]) == 0
+    assert main(["current", "regression", "--output", output.name]) == 0
     assert capsys.readouterr().out.strip() == first["regression"].as_posix()
 
     assert main([*args, "--max-replays", "0"]) == 1
@@ -119,21 +120,23 @@ def test_reused_output_points_only_to_the_current_run(tmp_path, capsys):
     assert first["regression"].is_file()
     assert not (output / "test_regression.py").exists()
     capsys.readouterr()
-    assert main(["current", "regression", "--output", str(output)]) == 1
+    assert main(["current", "regression", "--output", output.name]) == 1
     unsupported = capsys.readouterr()
     assert unsupported.out == "" and "only a report" in unsupported.err
-    assert main(["current", "report", "--output", str(output)]) == 0
+    assert main(["current", "report", "--output", output.name]) == 0
     assert capsys.readouterr().out.strip() == middle["report"].as_posix()
 
     assert main(args) == 0
     last = published_files(output)
     assert len({paths["report"].parent for paths in (first, middle, last)}) == 3
     capsys.readouterr()
-    assert main(["current", "regression", "--output", str(output)]) == 0
-    test_path = capsys.readouterr().out.strip()
-    assert test_path == last["regression"].as_posix()
-    fixed = subprocess.run([sys.executable, "-m", "pytest", "-q", test_path],
-                           capture_output=True, text=True, timeout=30)
+    assert main(["current", "regression", "--output", output.name]) == 0
+    test_path = Path(capsys.readouterr().out.strip())
+    assert test_path == last["regression"]
+    monkeypatch.chdir(output)
+    assert test_path.is_absolute() and test_path.is_file()
+    fixed = subprocess.run([sys.executable, "-m", "pytest", "-q", test_path.name],
+                           cwd=test_path.parent, capture_output=True, text=True, timeout=30)
     assert fixed.returncode == 0, fixed.stdout + fixed.stderr
     assert "2 passed" in fixed.stdout
 

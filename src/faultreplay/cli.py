@@ -33,7 +33,7 @@ def parser() -> argparse.ArgumentParser:
     subcommands = root.add_subparsers(dest="command", required=True)
     demo = subcommands.add_parser("demo", help="run the offline corridor light example")
     reduce = subcommands.add_parser("reduce", help="reduce a JSONL case using a Python adapter")
-    current = subcommands.add_parser("current", help="print an artifact path from the current manifest")
+    current = subcommands.add_parser("current", help="print an absolute artifact path from the current manifest")
     current.add_argument("artifact", choices=("report", "regression"))
     for subcommand in (demo, reduce, current):
         subcommand.add_argument("--output", type=Path, default=Path("faultreplay-output"))
@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         if selected is None:
             print("The current run contains only a report.", file=sys.stderr)
             return 1
-        print(selected.as_posix())
+        print(selected.absolute().as_posix())
         return 0
 
     if args.command == "demo":
