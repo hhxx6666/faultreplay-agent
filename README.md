@@ -75,7 +75,7 @@ faultreplay reduce --events events.jsonl --initial-state initial_state.json --as
 
 Add `--model my_app.model:suggest` to let a model propose removals. `suggest(system_prompt, message_json)` receives the runtime prompt along with the target assertion, the current event ids and summaries, the current observation and the latest replay results. It returns JSON text shaped like `{"remove_ids":["temp-01","temp-02"]}`. The program validates the suggestion and runs the replays itself. If the model cannot be loaded, raises, or suggests something invalid, a deterministic strategy takes over and tries event categories, contiguous spans and single-event deletions in turn.
 
-`--max-replays` defaults to 100 and counts every actual replay: baseline, candidates and final verification. The baseline and each candidate run twice, comparing timing, type and content of the emitted events. A candidate must finish cleanly and violate the target assertion consistently; one that raises or disagrees between runs is marked undetermined. If the baseline does not reproduce reliably, the report records the original observation and stops. Two replays are reserved before each reduction round to re-verify the sequence finally chosen.
+`--max-replays` defaults to 100 and counts every actual replay, including baseline, candidate and final checks. Each check runs twice by default, comparing the timing, type and content of emitted events. Use `--replay-repeats` to require more matching runs. A candidate must finish cleanly and violate the target assertion consistently. Errors or differences make the check undetermined. If the baseline fails to reproduce reliably, the report records its observations and stops. The reducer reserves a full repeat check before attempting any deletion.
 
 When the budget runs out, `report.md` lists the shortest sequence found and verified in that run and the deletion batches still unchecked, and flags any batch whose replays were undetermined. The report only says `Single-deletion verified: yes` when every single-event deletion of the current sequence produced a stable result without the target assertion failing.
 
@@ -84,7 +84,12 @@ When the budget runs out, `report.md` lists the shortest sequence found and veri
 ```sh
 python -m pytest -q
 faultreplay demo --max-replays 8 --output faultreplay-output/budget-8
+python -m faultreplay.benchmark --seeds 0 1 2 --max-replays 150 --replay-repeats 5
 ```
+
+The benchmark compares the offline reducer and ddmin on the same synthetic event order, replay budget and seeded failure pattern. JSON records original and retained event counts, actual replays and reproduction rates at baseline and final verification. Intermittent trials separate an observed failure rate from permission to reduce. The fixture groups irrelevant events by type, so it illustrates that workload and does not rank strategies across applications.
+
+The command above reduced all three deterministic cases from 27 inputs to 3 in 40 replays each. Under the same 150-replay budget, ddmin retained 17, 6 and 9 inputs. With intermittent outcomes, the three original logs reproduced the target 3/5, 4/5 and 3/5 times. Neither strategy accepted those baselines for reduction.
 
 GitHub Actions runs the tests, the offline demo and the generated regression test on Python 3.11 and 3.12. The suite uses a stub model to exercise suggestions, replay feedback and the offline fallback, and it verifies that the exported test fails on the buggy simulator and passes on the fixed one.
 

@@ -46,6 +46,10 @@ def events_jsonl(events: tuple[Event, ...]) -> str:
 
 def check_lines(label: str, check: Check, target: CountAssertion) -> list[str]:
     lines = [f"- {label} — **{check.verdict}**"]
+    reproduced = sum(run.error is None and target.id in run.failures for run in check.observations)
+    if check.observations:
+        total = len(check.observations)
+        lines.append(f"  - Target reproduced in {reproduced}/{total} replays ({reproduced / total:.0%}).")
     if check.reason:
         lines.append(f"  - {check.reason}")
     for index, run in enumerate(check.observations, start=1):
@@ -78,6 +82,7 @@ def report(case: Case, result: Reduction, simulator: str) -> str:
         f"- Kept IDs — `{json_text([event.id for event in result.best_events])}`",
         f"- Target — `{case.target.describe()}`",
         f"- Replays — {result.runs} / {result.max_replays}",
+        f"- Required matching replays per check — {result.replay_repeats}",
         f"- Single-deletion verified — {'yes' if result.single_deletion_verified else 'no'}",
         "", "## Observations", "",
     ]

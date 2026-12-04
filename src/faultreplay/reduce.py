@@ -62,20 +62,22 @@ class Reduction:
     inconclusive: tuple[Proposal, ...] = ()
     model_fallbacks: tuple[str, ...] = ()
     single_deletion_verified: bool = False
+    replay_repeats: int = STABILITY_RUNS
 
     @property
     def exportable(self) -> bool:
         return self.status in {"complete", "budget exhausted"}
 
 
-def check_replays(replay: Replay, keep_ids: frozenset[str], count: int, previous: Check | None = None) -> Check:
+def check_replays(replay: Replay, keep_ids: frozenset[str], count: int, previous: Check | None = None,
+                  *, required: int = STABILITY_RUNS) -> Check:
     observations = tuple(replay.run(keep_ids) for _ in range(count))
-    if len(observations) < STABILITY_RUNS:
+    if len(observations) < required:
         return Check(Verdict.UNDETERMINED, observations, "insufficient budget for repeat replay")
-    first, second = observations
+    first, *repeats = observations
     if any(observation.error is not None for observation in observations):
         return Check(Verdict.UNDETERMINED, observations, "replay raised an exception")
-    if first != second or (previous is not None and any(first != run for run in previous.observations)):
+    if any(first != run for run in repeats) or (previous is not None and any(first != run for run in previous.observations)):
         return Check(Verdict.UNDETERMINED, observations, "repeat observations differ")
     if replay.case.target.id in first.failures:
         return Check(Verdict.TARGET_FAILURE, observations)
@@ -148,17 +150,21 @@ def model_proposal(model: Model, events: tuple[Event, ...], target: CountAsserti
     return Proposal("model", tuple(event.id for event in events if event.id in removal))
 
 
-def reduce_events(replay: Replay, max_replays: int = 100, model: Model | None = None) -> Reduction:
+def reduce_events(replay: Replay, max_replays: int = 100, model: Model | None = None,
+                  *, replay_repeats: int = STABILITY_RUNS) -> Reduction:
     if type(max_replays) is not int or max_replays < 0:
         raise InputError("max_replays must be a nonnegative integer")
+    if type(replay_repeats) is not int or replay_repeats < STABILITY_RUNS:
+        raise InputError(f"replay_repeats must be an integer >= {STABILITY_RUNS}")
 
     start_runs = replay.runs
     current = replay.inputs
     keep_ids = frozenset(event.id for event in current)
-    original = check_replays(replay, keep_ids, min(STABILITY_RUNS, max_replays))
+    original = check_replays(replay, keep_ids, min(replay_repeats, max_replays), required=replay_repeats)
     if original.verdict != Verdict.TARGET_FAILURE:
         return Reduction("baseline not reproduced", original, current, original, None,
-                         replay.runs - start_runs, max_replays, unchecked=offline_proposals(current))
+                         replay.runs - start_runs, max_replays, unchecked=offline_proposals(current),
+                         replay_repeats=replay_repeats)
 
     best = original
     checked_sequences = {keep_ids: original}
@@ -172,7 +178,7 @@ def reduce_events(replay: Replay, max_replays: int = 100, model: Model | None = 
         if frozenset(fallback.remove_ids) in tried:
             next_offline += 1
             continue
-        if max_replays - (replay.runs - start_runs) < 2 * STABILITY_RUNS:
+        if max_replays - (replay.runs - start_runs) < 2 * replay_repeats:
             break
 
         proposal = fallback
@@ -184,7 +190,8 @@ def reduce_events(replay: Replay, max_replays: int = 100, model: Model | None = 
 
         removal = frozenset(proposal.remove_ids)
         candidate = keep_ids - removal
-        check = check_replays(replay, candidate, STABILITY_RUNS, previous=checked_sequences.get(candidate))
+        check = check_replays(replay, candidate, replay_repeats, previous=checked_sequences.get(candidate),
+                              required=replay_repeats)
         checked_sequences.setdefault(candidate, check)
         attempt = Attempt(proposal, len(current), check)
         attempts.append(attempt)
@@ -202,11 +209,11 @@ def reduce_events(replay: Replay, max_replays: int = 100, model: Model | None = 
     singles_verified = not any(len(p.remove_ids) == 1 for p in unchecked + inconclusive)
     status = "budget exhausted" if unchecked else "complete"
     final = None
-    if max_replays - (replay.runs - start_runs) >= STABILITY_RUNS:
-        final = check_replays(replay, keep_ids, STABILITY_RUNS, previous=best)
+    if max_replays - (replay.runs - start_runs) >= replay_repeats:
+        final = check_replays(replay, keep_ids, replay_repeats, previous=best, required=replay_repeats)
         if final.verdict != Verdict.TARGET_FAILURE:
             status = "final replay not reproduced"
             singles_verified = False
 
     return Reduction(status, original, current, best, final, replay.runs - start_runs, max_replays,
-                     tuple(attempts), unchecked, inconclusive, tuple(fallbacks), singles_verified)
+                     tuple(attempts), unchecked, inconclusive, tuple(fallbacks), singles_verified, replay_repeats)

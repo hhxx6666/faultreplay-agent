@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from faultreplay import corridor
+from faultreplay.benchmark import benchmark
 from faultreplay.reduce import Verdict, reduce_events
 from faultreplay.replay import Adapter, Case, CountAssertion, Event, Replay
 
@@ -232,3 +233,33 @@ def test_model_reads_feedback_then_falls_back_offline(corridor_case):
     assert [f.split(":", 1)[0] for f in result.model_fallbacks[:3]] == ["InputError", "TimeoutError", "InputError"]
     assert tuple(e.id for e in result.best_events) == MOTION
     assert result.single_deletion_verified
+
+
+def test_third_run_disagreement_blocks_reduction_and_reports_observations(corridor_case):
+    creations = 0
+
+    def create(state):
+        nonlocal creations
+        creations += 1
+        return corridor.Corridor(state, cooldown_ms=500 if creations == 3 else 0)
+
+    result = reduce_events(Replay(corridor_case, Adapter(create)), replay_repeats=3)
+    assert result.original.verdict == Verdict.UNDETERMINED
+    assert result.runs == result.replay_repeats == 3
+    assert [bool(run.failures) for run in result.original.observations] == [True, True, False]
+    assert not result.exportable
+
+
+def test_benchmark_compares_identical_deterministic_and_intermittent_inputs():
+    result = benchmark([0], 150, 5)
+    rows = result["results"]
+    assert result == benchmark([0], 150, 5)
+    assert all(row["original_events"] == 27 and row["replays"] <= 150 for row in rows)
+    assert {row["strategy"] for row in rows} == {"faultreplay", "ddmin"}
+    assert rows[0]["retained_ids"] == ["begin", "reset", "finish"]
+    for row in rows[:2]:
+        assert [name for name in row["retained_ids"] if not name.startswith("heartbeat-")] == ["begin", "reset", "finish"]
+        assert row["final"]["rate"] == 1
+    for row in rows[2:]:
+        assert 0 < row["baseline"]["rate"] < 1
+        assert row["status"] == "baseline not reproduced" and row["final"] is None

@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from .export import write_report, write_result
-from .reduce import reduce_events
+from .reduce import STABILITY_RUNS, reduce_events
 from .references import load_adapter, load_reference
 from .replay import Case, InputError, Replay, json_text
 
@@ -21,6 +21,13 @@ def nonnegative_arg(text: str) -> int:
     return value
 
 
+def repeats_arg(text: str) -> int:
+    value = nonnegative_arg(text)
+    if value < STABILITY_RUNS:
+        raise argparse.ArgumentTypeError(f"expected at least {STABILITY_RUNS} replays per check")
+    return value
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="faultreplay", description="Reduce event logs into pytest regressions.")
     subcommands = root.add_subparsers(dest="command", required=True)
@@ -29,6 +36,8 @@ def parser() -> argparse.ArgumentParser:
     for subcommand in (demo, reduce):
         subcommand.add_argument("--output", type=Path, default=Path("faultreplay-output"))
         subcommand.add_argument("--max-replays", type=nonnegative_arg, default=100)
+        subcommand.add_argument("--replay-repeats", type=repeats_arg, default=STABILITY_RUNS,
+                                help="require this many matching replays for each check (default: 2)")
     reduce.add_argument("--events", type=Path, required=True)
     reduce.add_argument("--initial-state", type=Path, required=True)
     reduce.add_argument("--assertions", type=Path, required=True)
@@ -72,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise InputError(f"{args.model!r} must refer to a callable")
         except InputError as exc:
             model, load_error = None, str(exc)
-    result = reduce_events(replay, args.max_replays, model)
+    result = reduce_events(replay, args.max_replays, model, replay_repeats=args.replay_repeats)
     if load_error is not None:
         result = replace(result, model_fallbacks=(load_error, *result.model_fallbacks))
     try:
