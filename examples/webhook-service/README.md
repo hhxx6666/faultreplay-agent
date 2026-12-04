@@ -4,9 +4,11 @@ Copy this directory into a standalone project and run the following from the cop
 
 ```sh
 python -m faultreplay reduce --events events.jsonl --initial-state state.json --assertions assertions.json --simulator webhook_adapter:BUGGY --regression-simulator webhook_adapter:FIXED --output replay-result
-python -m pytest -q replay-result/test_regression.py
-python -m pytest -q replay-result/test_regression.py -p faultreplay.pytest_plugin --faultreplay-simulator webhook_adapter:BUGGY
+regression="$(python -m faultreplay current regression --output replay-result)" && python -m pytest -q "$regression"
+regression="$(python -m faultreplay current regression --output replay-result)" && python -m pytest -q "$regression" -p faultreplay.pytest_plugin --faultreplay-simulator webhook_adapter:BUGGY
 ```
+
+Run the verification commands separately in Bash, or copy the exact paths that the reduction command prints.
 
 The five captured deliveries reduce to `delivery` and `retry`. Both enqueue the same invoice in the buggy implementation. The fixed implementation enqueues it once, so both generated tests pass. Both fail against the buggy implementation on `webhook.enqueue_once`.
 

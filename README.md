@@ -1,4 +1,4 @@
-# FaultReplay Agent v0.1
+# FaultReplay Agent
 
 FaultReplay Agent replays an event log against a target assertion, reduces it within a replay budget while preserving the same failure, and exports a pytest regression test.
 
@@ -13,25 +13,29 @@ faultreplay demo
 
 Python 3.11 or newer. Once installed, both the demo and the tests run offline — no API key needed.
 
+[Changes in v0.2.0-rc.1](CHANGELOG.md) · [Corridor demo evidence](docs/corridor-demo.md)
+
 ```text
 Original log: 15 records (13 replay inputs)
 Target: corridor.turn_on_once | light.turn_on [0, 500) ms <= 1
 Status: complete; replays: 18/100
-Report: faultreplay-output/report.md
+Manifest: faultreplay-output/current.json
+Report: faultreplay-output/.runs/<run-id>/report.md
 Reduced inputs: 3 (motion-01, motion-02, motion-03)
 Observed light.turn_on at [50, 250] ms (original) and [50, 250] ms (reduced)
 Single-deletion verified: yes
-Verify exported regression: python -m pytest -q "faultreplay-output/test_regression.py"
-Reproduce on failing simulator: python -m pytest -q "faultreplay-output/test_regression.py" -p faultreplay.pytest_plugin --faultreplay-simulator faultreplay.corridor:BUGGY
+Verify exported regression: python -m pytest -q "faultreplay-output/.runs/<run-id>/test_regression.py"
 ```
 
 ## Verify the corridor light regression
 
 The exported `test_regression.py` runs the same assertion against `original.jsonl` and `reduced.jsonl`: at most one `light.turn_on` within `[0, 500)` ms.
 
+Copy the pytest commands the demo prints, or resolve the test from the current manifest. In Bash, run each command separately to see the expected result.
+
 ```sh
-python -m pytest -q "faultreplay-output/test_regression.py"
-python -m pytest -q "faultreplay-output/test_regression.py" -p faultreplay.pytest_plugin --faultreplay-simulator faultreplay.corridor:BUGGY
+regression="$(faultreplay current regression)" && python -m pytest -q "$regression"
+regression="$(faultreplay current regression)" && python -m pytest -q "$regression" -p faultreplay.pytest_plugin --faultreplay-simulator faultreplay.corridor:BUGGY
 ```
 
 | Simulator | Light-on times, original and reduced logs | pytest result |
@@ -70,6 +74,12 @@ faultreplay reduce --events events.jsonl --initial-state initial_state.json --as
 ```
 
 `--regression-simulator` selects the adapter the exported test uses by default; without it, `--simulator` is reused. The CLI exits `0` when it exported a regression test, `1` when this run only produced a diagnostic report, and `2` on bad arguments, bad input or a write error.
+
+## Reuse an output directory
+
+Each run writes its report and optional pytest bundle under `.runs/<run-id>/` inside `--output`. FaultReplay updates `current.json` after every file in that run is ready. The manifest lists paths relative to the output directory. Older runs remain available by their run IDs. A report-only run publishes just the new report in the manifest. If publication fails, the previous manifest still points to its complete run.
+
+Use `faultreplay current report --output replay-result` to print the current report path. Use `faultreplay current regression --output replay-result` to print the test path for CI. The latter exits `1` with no path on standard output when the manifest contains only a report. If you reuse a directory created by v0.1, select files through the manifest. Legacy flat files stay where they were originally written.
 
 ## Models and replay budget
 

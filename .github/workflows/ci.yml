@@ -15,15 +15,54 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e '.[test]'
       - run: python -m pytest -q
-      - run: faultreplay demo
       - run: python -m faultreplay.benchmark --seeds 0 1 2 --max-replays 150
-      - run: python -m pytest -q faultreplay-output/test_regression.py
+      - name: Run the regression from the current demo manifest
+        run: |
+          faultreplay demo
+          report="$(faultreplay current report)"
+          regression="$(faultreplay current regression)"
+          test -f "$report"
+          python -m pytest -q "$regression"
       - name: Replay the webhook example from outside the checkout
         run: |
           cp -r examples/webhook-service "$RUNNER_TEMP/webhook-service"
           cd "$RUNNER_TEMP/webhook-service"
           python -m faultreplay reduce --events events.jsonl --initial-state state.json --assertions assertions.json --simulator webhook_adapter:BUGGY --regression-simulator webhook_adapter:FIXED --output replay-result
-          python -m pytest -q replay-result/test_regression.py
+          regression="$(python -m faultreplay current regression --output replay-result)"
+          python -m pytest -q "$regression"
           status=0
-          python -m pytest -q replay-result/test_regression.py -p faultreplay.pytest_plugin --faultreplay-simulator webhook_adapter:BUGGY || status=$?
+          python -m pytest -q "$regression" -p faultreplay.pytest_plugin --faultreplay-simulator webhook_adapter:BUGGY || status=$?
           test "$status" -eq 1
+
+  release-candidate:
+    runs-on: ubuntu-latest
+    env:
+      CANDIDATE: ${{ runner.temp }}/faultreplay-candidate
+      CANDIDATE_VENV: ${{ runner.temp }}/faultreplay-wheel
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and install the wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$CANDIDATE" .
+          python -m venv "$CANDIDATE_VENV"
+          wheel="$(find "$CANDIDATE" -maxdepth 1 -name 'faultreplay_agent-*.whl' -print -quit)"
+          "$CANDIDATE_VENV/bin/python" -m pip install "$wheel[test]"
+      - name: Verify the installed CLI and export the demo
+        run: |
+          cd "$CANDIDATE"
+          cli="$CANDIDATE_VENV/bin/faultreplay"
+          "$cli" demo --output corridor-demo
+          report="$("$cli" current report --output corridor-demo)"
+          regression="$("$cli" current regression --output corridor-demo)"
+          test -f "$report"
+          "$CANDIDATE_VENV/bin/python" -m pytest -q -p no:cacheprovider "$regression"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faultreplay-release-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/faultreplay-candidate
+          include-hidden-files: true
+          if-no-files-found: error

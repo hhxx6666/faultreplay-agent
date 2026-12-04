@@ -1,0 +1,19 @@
+# Changelog
+
+## v0.2.0-rc.1
+
+- Each export is isolated by run ID. Reusing an output directory after a report-only run makes `current.json` point only to the new report.
+- Resolve current artifact paths with `faultreplay current report` and `faultreplay current regression`. Update integrations that assume `<output>/test_regression.py` is the latest export.
+- Set `--replay-repeats` to require more matching replays per decision. Reports show the observed reproduction rate and the offline benchmark compares the reducer with ddmin on seeded synthetic cases.
+- A separate CI job installs the candidate wheel in a clean environment. It runs the offline demo and the regression discovered through the manifest, then attaches the wheel and example bundle to that workflow run.
+
+Build and try the candidate from this checkout.
+
+```sh
+python -m pip wheel --no-deps --wheel-dir dist .
+python -m pip install "./dist/faultreplay_agent-0.2.0rc1-py3-none-any.whl[test]"
+faultreplay demo
+faultreplay current report
+```
+
+The CI artifact name includes the source commit. The bundled example uses the [corridor light simulator](docs/corridor-demo.md).

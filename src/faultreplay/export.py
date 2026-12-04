@@ -3,10 +3,24 @@ from __future__ import annotations
 from dataclasses import asdict
 import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from .reduce import Check, Proposal, Reduction, observation_data
-from .replay import Case, CountAssertion, Event, json_text
+from .replay import Case, CountAssertion, Event, InputError, json_text
+
+
+CURRENT_MANIFEST = "current.json"
+RUNS_DIRECTORY = ".runs"
+ARTIFACT_NAMES = {
+    "report": "report.md",
+    "regression": "test_regression.py",
+    "original": "original.jsonl",
+    "reduced": "reduced.jsonl",
+    "initial_state": "initial_state.json",
+    "assertions": "assertions.json",
+}
 
 
 REGRESSION = '''from pathlib import Path
@@ -109,18 +123,75 @@ def report(case: Case, result: Reduction, simulator: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_report(output: Path, text: str, artifacts: dict[str, str] | None = None) -> None:
-    output.mkdir(parents=True, exist_ok=True)
-    files = {**(artifacts or {}), "report.md": text}
-    with TemporaryDirectory(dir=output) as staging_path:
+def _read_manifest_paths(output: Path) -> dict[str, Path]:
+    try:
+        manifest = json.loads((output / CURRENT_MANIFEST).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise InputError(f"Could not read {output / CURRENT_MANIFEST}: {exc}") from exc
+    if (not isinstance(manifest, dict) or manifest.get("format") != "faultreplay-artifacts"
+            or manifest.get("schema_version") != 1):
+        raise InputError("Invalid current artifact manifest version")
+    run_id = manifest.get("run_id")
+    if not isinstance(run_id, str) or not re.fullmatch(r"[0-9a-f]{32}", run_id):
+        raise InputError("Invalid run ID in current artifact manifest")
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict) or artifacts.keys() not in ({"report"}, ARTIFACT_NAMES.keys()):
+        raise InputError("Unexpected artifacts in current artifact manifest")
+    run_dir = Path(RUNS_DIRECTORY) / run_id
+    paths = {name: run_dir / ARTIFACT_NAMES[name] for name in artifacts}
+    if any(path.as_posix() != artifacts[name] for name, path in paths.items()):
+        raise InputError("Invalid artifact path in current artifact manifest")
+    return {name: output / path for name, path in paths.items()}
+
+
+def current_artifacts(output: Path) -> dict[str, Path]:
+    paths = _read_manifest_paths(output)
+    if not all(path.is_file() for path in paths.values()):
+        raise InputError("Current artifact manifest refers to missing files")
+    return paths
+
+
+def write_report(output: Path, text: str, artifacts: dict[str, str] | None = None) -> dict[str, Path]:
+    """Write a complete run, then atomically point readers at it."""
+    runs = output / RUNS_DIRECTORY
+    runs.mkdir(parents=True, exist_ok=True)
+    run_id = uuid4().hex
+    run_dir = Path(RUNS_DIRECTORY) / run_id
+    texts = {"report": text, **(artifacts or {})}
+    paths = {name: run_dir / ARTIFACT_NAMES[name] for name in texts}
+    manifest = {
+        "format": "faultreplay-artifacts",
+        "schema_version": 1,
+        "run_id": run_id,
+        "artifacts": {name: path.as_posix() for name, path in paths.items()},
+    }
+    links = [f"- [{ARTIFACT_NAMES[name]}]({path.name})" for name, path in paths.items() if name != "report"]
+    texts["report"] += (
+        "\n## Run artifacts\n\n"
+        f"Run ID `{run_id}`. [Current artifact manifest](../../{CURRENT_MANIFEST}).\n"
+        + ("\n" + "\n".join(links) + "\n" if links else "")
+    )
+    with TemporaryDirectory(prefix=".staging-", dir=runs) as staging_path:
         staging = Path(staging_path)
-        for name, content in files.items():
-            (staging / name).write_text(content, encoding="utf-8", newline="\n")
-        for name in files:
-            (staging / name).replace(output / name)
+        contents = staging / "run"
+        contents.mkdir()
+        for name, content in texts.items():
+            (contents / paths[name].name).write_text(content, encoding="utf-8", newline="\n")
+        pointer = staging / CURRENT_MANIFEST
+        pointer.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+        target = output / CURRENT_MANIFEST
+        if target.exists() or target.is_symlink():
+            try:
+                _read_manifest_paths(output)
+            except InputError as exc:
+                raise FileExistsError(f"{target} is not a FaultReplay manifest. Choose another output directory.") from exc
+        contents.rename(output / run_dir)
+        pointer.replace(target)
+    return {name: output / path for name, path in paths.items()}
 
 
-def write_result(output: Path, case: Case, result: Reduction, simulator: str, regression_simulator: str) -> None:
+def write_result(output: Path, case: Case, result: Reduction, simulator: str,
+                 regression_simulator: str) -> dict[str, Path]:
     artifacts = None
     if result.exportable:
         assertions = {
@@ -129,10 +200,10 @@ def write_result(output: Path, case: Case, result: Reduction, simulator: str, re
                             "window_ms": [a.start_ms, a.end_ms], "max_count": a.max_count} for a in case.assertions],
         }
         artifacts = {
-            "original.jsonl": events_jsonl(case.events),
-            "reduced.jsonl": events_jsonl(result.best_events),
-            "initial_state.json": json.dumps(case.initial_state, indent=2, allow_nan=False) + "\n",
-            "assertions.json": json.dumps(assertions, indent=2) + "\n",
-            "test_regression.py": REGRESSION.format(adapter=regression_simulator),
+            "original": events_jsonl(case.events),
+            "reduced": events_jsonl(result.best_events),
+            "initial_state": json.dumps(case.initial_state, indent=2, allow_nan=False) + "\n",
+            "assertions": json.dumps(assertions, indent=2) + "\n",
+            "regression": REGRESSION.format(adapter=regression_simulator),
         }
-    write_report(output, report(case, result, simulator), artifacts)
+    return write_report(output, report(case, result, simulator), artifacts)

@@ -1,4 +1,4 @@
-# FaultReplay Agent v0.1
+# FaultReplay Agent
 
 FaultReplay Agent 在回放预算内缩减事件日志，保留能触发同一断言失败的输入序列，并导出 pytest 回归测试。
 
@@ -13,25 +13,29 @@ faultreplay demo
 
 需要 Python 3.11 或更新版本。安装完成后，演示和测试均可离线运行，无需 API Key。
 
+[v0.2.0-rc.1 变更记录](CHANGELOG.md) · [走廊灯演示证据](docs/corridor-demo.md)
+
 ```text
 Original log: 15 records (13 replay inputs)
 Target: corridor.turn_on_once | light.turn_on [0, 500) ms <= 1
 Status: complete; replays: 18/100
-Report: faultreplay-output/report.md
+Manifest: faultreplay-output/current.json
+Report: faultreplay-output/.runs/<run-id>/report.md
 Reduced inputs: 3 (motion-01, motion-02, motion-03)
 Observed light.turn_on at [50, 250] ms (original) and [50, 250] ms (reduced)
 Single-deletion verified: yes
-Verify exported regression: python -m pytest -q "faultreplay-output/test_regression.py"
-Reproduce on failing simulator: python -m pytest -q "faultreplay-output/test_regression.py" -p faultreplay.pytest_plugin --faultreplay-simulator faultreplay.corridor:BUGGY
+Verify exported regression: python -m pytest -q "faultreplay-output/.runs/<run-id>/test_regression.py"
 ```
 
 ## 验证走廊灯回归测试
 
 导出的 `test_regression.py` 用相同的断言分别测试 `original.jsonl` 和 `reduced.jsonl`。断言规定在 `[0, 500)` 毫秒内最多发出一次 `light.turn_on`。
 
+可复制演示打印的 pytest 命令，也可以通过当前清单定位测试。以下是 Bash 命令，两行可分别运行。
+
 ```sh
-python -m pytest -q "faultreplay-output/test_regression.py"
-python -m pytest -q "faultreplay-output/test_regression.py" -p faultreplay.pytest_plugin --faultreplay-simulator faultreplay.corridor:BUGGY
+regression="$(faultreplay current regression)" && python -m pytest -q "$regression"
+regression="$(faultreplay current regression)" && python -m pytest -q "$regression" -p faultreplay.pytest_plugin --faultreplay-simulator faultreplay.corridor:BUGGY
 ```
 
 | 模拟器 | 原始日志与缩减日志的开灯时间 | pytest 实际结果 |
@@ -68,6 +72,12 @@ faultreplay reduce --events events.jsonl --initial-state initial_state.json --as
 ```
 
 `--regression-simulator` 指定导出测试默认使用的适配器，省略时沿用 `--simulator`。CLI 退出码 `0` 表示导出了回归测试，`1` 表示本次运行只导出诊断报告，`2` 表示参数、输入或写入错误。
+
+## 复用输出目录
+
+每次运行将报告和可选的 pytest 回归包写入 `--output` 下的 `.runs/<run-id>/`。本轮文件写完后才更新 `current.json`，清单里的路径相对于输出目录。此前的运行仍可按运行 ID 查阅。只生成诊断报告时，当前清单只列出本轮报告。发布失败时，上一份清单继续指向完整产物。
+
+`faultreplay current report --output replay-result` 打印当前报告路径。`faultreplay current regression --output replay-result` 打印 CI 应运行的测试路径，当清单只有诊断报告时返回 `1`，标准输出为空。复用 v0.1 创建的目录时请从清单取产物，原来直接写在输出根目录中的文件仍在原位。
 
 ## 模型与回放预算
 
