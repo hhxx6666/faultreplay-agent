@@ -37,8 +37,6 @@ jobs:
   release-candidate:
     runs-on: ubuntu-latest
     env:
-      CANDIDATE: ${{ runner.temp }}/faultreplay-candidate
-      CANDIDATE_VENV: ${{ runner.temp }}/faultreplay-wheel
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -46,12 +44,18 @@ jobs:
         with:
           python-version: '3.12'
       - name: Build and install the wheel
+        env:
+          CANDIDATE: ${{ runner.temp }}/faultreplay-candidate
+          CANDIDATE_VENV: ${{ runner.temp }}/faultreplay-wheel
         run: |
           python -m pip wheel --no-deps --wheel-dir "$CANDIDATE" .
           python -m venv "$CANDIDATE_VENV"
           wheel="$(find "$CANDIDATE" -maxdepth 1 -name 'faultreplay_agent-*.whl' -print -quit)"
           "$CANDIDATE_VENV/bin/python" -m pip install "$wheel[test]"
       - name: Verify the installed CLI and export the demo
+        env:
+          CANDIDATE: ${{ runner.temp }}/faultreplay-candidate
+          CANDIDATE_VENV: ${{ runner.temp }}/faultreplay-wheel
         run: |
           cd "$CANDIDATE"
           cli="$CANDIDATE_VENV/bin/faultreplay"
