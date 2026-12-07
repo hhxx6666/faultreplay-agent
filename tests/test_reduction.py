@@ -1,5 +1,5 @@
-from dataclasses import replace
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -8,7 +8,6 @@ from faultreplay import corridor
 from faultreplay.benchmark import benchmark
 from faultreplay.reduce import Verdict, reduce_events
 from faultreplay.replay import Adapter, Case, CountAssertion, Event, Replay
-
 
 EXAMPLE = Path(corridor.__file__).parent / "examples" / "corridor"
 MOTION = ("motion-01", "motion-02", "motion-03")

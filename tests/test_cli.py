@@ -1,13 +1,12 @@
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from faultreplay import corridor
 from faultreplay.cli import main
-
 
 EXAMPLE = Path(corridor.__file__).parent / "examples" / "corridor"
 
@@ -48,12 +47,12 @@ def test_exported_pytest_reproduces_same_assertion_on_both_logs(tmp_path, capsys
     assert "[50, 250]" in report
 
     pytest_args = [sys.executable, "-m", "pytest", "-q", "test_regression.py"]
-    fixed = subprocess.run(pytest_args, cwd=run, capture_output=True, text=True, timeout=30)
+    fixed = subprocess.run(pytest_args, cwd=run, capture_output=True, text=True, timeout=30, check=False)
     assert fixed.returncode == 0, fixed.stdout + fixed.stderr
     assert "2 passed" in fixed.stdout
     buggy = subprocess.run(
         pytest_args + ["-p", "faultreplay.pytest_plugin", "--faultreplay-simulator", "faultreplay.corridor:BUGGY"],
-        cwd=run, capture_output=True, text=True, timeout=30,
+        cwd=run, capture_output=True, text=True, timeout=30, check=False,
     )
     assert buggy.returncode == 1, buggy.stdout + buggy.stderr
     assert "2 failed" in buggy.stdout
@@ -136,7 +135,7 @@ def test_reused_output_points_only_to_the_current_run(tmp_path, capsys, monkeypa
     monkeypatch.chdir(output)
     assert test_path.is_absolute() and test_path.is_file()
     fixed = subprocess.run([sys.executable, "-m", "pytest", "-q", test_path.name],
-                           cwd=test_path.parent, capture_output=True, text=True, timeout=30)
+                           cwd=test_path.parent, capture_output=True, text=True, timeout=30, check=False)
     assert fixed.returncode == 0, fixed.stdout + fixed.stderr
     assert "2 passed" in fixed.stdout
 

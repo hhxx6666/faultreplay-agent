@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass, field
-import json
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Protocol
 
 
 class InputError(ValueError):
@@ -226,7 +227,7 @@ class Replay:
                 if keep_ids is None or event.id in keep_ids:
                     clock._now_ms = event.offset_ms
                     simulator.handle(deepcopy(event), clock)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - capture any simulator runtime exception
             return Observation(tuple(clock._outputs), error=f"{type(exc).__name__}: {exc}")
         outputs = tuple(clock._outputs)
         failures = tuple(

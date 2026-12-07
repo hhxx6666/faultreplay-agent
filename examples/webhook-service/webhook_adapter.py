@@ -1,6 +1,6 @@
-from faultreplay.replay import Adapter
-
 from service import WebhookService
+
+from faultreplay.replay import Adapter
 
 
 class WebhookReplay:

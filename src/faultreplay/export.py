@@ -1,15 +1,14 @@
 from __future__ import annotations
 
-from dataclasses import asdict
 import json
-from pathlib import Path
 import re
+from dataclasses import asdict
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from .reduce import Check, Proposal, Reduction, observation_data
 from .replay import Case, CountAssertion, Event, InputError, json_text
-
 
 CURRENT_MANIFEST = "current.json"
 RUNS_DIRECTORY = ".runs"

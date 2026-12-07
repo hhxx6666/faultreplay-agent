@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Callable
 
 from .replay import CountAssertion, Event, InputError, Observation, Replay, json_text, parse_json
-
 
 Model = Callable[[str, str], str]
 STABILITY_RUNS = 2
@@ -185,7 +184,7 @@ def reduce_events(replay: Replay, max_replays: int = 100, model: Model | None = 
         if model is not None:
             try:
                 proposal = model_proposal(model, current, replay.case.target, attempts, tried, best)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - fall back on any user model error
                 fallbacks.append(f"{type(exc).__name__}: {exc}"[:300])
 
         removal = frozenset(proposal.remove_ids)

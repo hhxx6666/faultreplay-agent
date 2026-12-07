@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from dataclasses import replace
 from pathlib import Path
-import sys
 
 from .export import CURRENT_MANIFEST, current_artifacts, write_report, write_result
 from .reduce import STABILITY_RUNS, reduce_events

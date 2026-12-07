@@ -7,10 +7,6 @@ FaultReplay Agent 在回放预算内缩减事件日志，保留能触发同一�
 ![15 条采集记录缩减成仍然能复现走廊灯故障的 3 条 motion 事件](docs/reduction.png)
 
 ```sh
-# 发布到 PyPI 后可一行直接试用
-uvx --from faultreplay-agent faultreplay demo
-
-# 或从源码安装
 python -m pip install -e ".[test]"
 faultreplay demo
 ```
@@ -109,6 +105,20 @@ faultreplay demo --max-replays 8 --output faultreplay-output/budget-8
 ```
 
 GitHub Actions 在 Ubuntu 和 Windows 的 Python 3.11、3.12 与 3.13 上运行 `ruff` 静态检查、测试套件、离线演示和生成的回归测试。测试套件用模拟模型验证建议、回放反馈和离线回退，也验证导出的测试会在故障版和修复版上分别得到预期结果。
+
+## 发布到 PyPI
+
+`.github/workflows/publish.yml` 采用手动触发（`workflow_dispatch`），防止误操作直接向公共 PyPI 发包。首次发布前需完成：
+
+1. 确认 `faultreplay-agent` 包名在 PyPI 上可用或已归属当前账号。
+2. 在 GitHub 仓库设置中创建名为 `pypi` 的 Environment。
+3. 在 PyPI 登记 `.github/workflows/publish.yml` 与 `pypi` Environment 的 OIDC Trusted Publisher。
+
+发布到 PyPI 后，也可免克隆直接试用：
+
+```sh
+uvx --from faultreplay-agent faultreplay demo
+```
 
 ## 许可
 
