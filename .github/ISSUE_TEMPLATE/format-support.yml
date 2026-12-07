@@ -1,0 +1,40 @@
+name: Event Log / Format Support
+description: Report an unsupported event log format, timestamp layout, or reduction parsing issue
+title: "[Format]: "
+labels: ["format-support"]
+body:
+  - type: input
+    id: source_system
+    attributes:
+      label: Log source / system
+      description: Firmware, service, message bus, or simulator producing the event log
+      placeholder: e.g. MQTT broker log, CAN bus JSONL export, webhook server
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FaultReplay Agent version & Python version
+      placeholder: e.g. v0.2.0 / Python 3.13 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: sample_log
+    attributes:
+      label: Minimal sanitized sample (first 10–15 lines)
+      description: Paste a minimal anonymized snippet reproducing the format or parse error.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: config_json
+    attributes:
+      label: Initial state & assertions JSON (if applicable)
+      render: json
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior & actual error output
+      description: Include the command you ran and the exact error message or unexpected reduction output.
+    validations:
+      required: true

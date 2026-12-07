@@ -2,21 +2,42 @@ name: Test and offline demo
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run ruff static checks
+        run: |
+          python -m pip install ruff
+          ruff check src tests examples
+
+  test:
     strategy:
       matrix:
-        python: ['3.11', '3.12']
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12', '3.13']
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e '.[test]'
+      - run: python -m pip install -e ".[test]"
       - run: python -m pytest -q
       - run: python -m faultreplay.benchmark --seeds 0 1 2 --max-replays 150
       - name: Run the regression from the current demo manifest
+        shell: bash
         run: |
           faultreplay demo
           report="$(faultreplay current report)"
@@ -24,7 +45,9 @@ jobs:
           test -f "$report"
           python -m pytest -q "$regression"
       - name: Replay the webhook example from outside the checkout
+        shell: bash
         run: |
+          rm -rf "$RUNNER_TEMP/webhook-service"
           cp -r examples/webhook-service "$RUNNER_TEMP/webhook-service"
           cd "$RUNNER_TEMP/webhook-service"
           python -m faultreplay reduce --events events.jsonl --initial-state state.json --assertions assertions.json --simulator webhook_adapter:BUGGY --regression-simulator webhook_adapter:FIXED --output replay-result
@@ -39,10 +62,12 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.13'
       - name: Build and install the wheel
         env:
           CANDIDATE: ${{ runner.temp }}/faultreplay-candidate

@@ -2,11 +2,15 @@
 
 FaultReplay Agent replays an event log against a target assertion, reduces it within a replay budget while preserving the same failure, and exports a pytest regression test.
 
-[简体中文](README.zh-CN.md) · MIT
+[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
 ![15 captured records reduced to the 3 motion events that still reproduce the corridor light fault](docs/reduction.png)
 
 ```sh
+# One-line trial via uvx or pipx (once published to PyPI)
+uvx --from faultreplay-agent faultreplay demo
+
+# Or install from source
 python -m pip install -e ".[test]"
 faultreplay demo
 ```
@@ -101,7 +105,7 @@ The benchmark compares the offline reducer and ddmin on the same synthetic event
 
 The command above reduced all three deterministic cases from 27 inputs to 3 in 40 replays each. Under the same 150-replay budget, ddmin retained 17, 6 and 9 inputs. With intermittent outcomes, the three original logs reproduced the target 3/5, 4/5 and 3/5 times. Neither strategy accepted those baselines for reduction.
 
-GitHub Actions runs the tests, the offline demo and the generated regression test on Python 3.11 and 3.12. The suite uses a stub model to exercise suggestions, replay feedback and the offline fallback, and it verifies that the exported test fails on the buggy simulator and passes on the fixed one.
+GitHub Actions runs `ruff` static checks, the test suite, the offline demo and the generated regression test on Ubuntu and Windows across Python 3.11, 3.12 and 3.13. The suite uses a stub model to exercise suggestions, replay feedback and the offline fallback, and it verifies that the exported test fails on the buggy simulator and passes on the fixed one.
 
 ## License
 

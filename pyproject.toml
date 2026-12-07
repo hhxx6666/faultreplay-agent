@@ -10,6 +10,12 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 
+[project.urls]
+Homepage = "https://github.com/hhxx6666/faultreplay-agent"
+Repository = "https://github.com/hhxx6666/faultreplay-agent"
+Issues = "https://github.com/hhxx6666/faultreplay-agent/issues"
+Changelog = "https://github.com/hhxx6666/faultreplay-agent/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 test = ["pytest>=8"]
 
@@ -21,3 +27,7 @@ faultreplay = ["examples/corridor/*.json", "examples/corridor/*.jsonl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
