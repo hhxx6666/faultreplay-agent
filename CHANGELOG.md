@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0
+
+- Harden GitHub Actions CI with top-level `permissions: { contents: read }`, `actions/checkout@v7` (`persist-credentials: false`), `windows-latest` + `ubuntu-latest` matrix, Python 3.13 coverage, and `ruff check` static analysis.
+- Add `[project.urls]` metadata, a Format Support Issue Form, and a manual (`workflow_dispatch`) PyPI OIDC Trusted Publishing workflow gated by `ruff`, `pytest`, and version/changelog checks.
+
 ## v0.2.0
 
 Released from v0.2.0-rc.1 without code changes.
