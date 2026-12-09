@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -183,3 +184,12 @@ def test_unrelated_manifest_and_legacy_files_are_preserved(tmp_path):
     assert main([*args, "--max-replays", "0"]) == 1
     assert published_files(tmp_path).keys() == {"report"}
     assert regression.read_text(encoding="utf-8") == "# A user-owned file"
+
+
+def test_version_flag_matches_pyproject(capsys):
+    with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as handle:
+        expected = tomllib.load(handle)["project"]["version"]
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out.strip() == f"faultreplay {expected}"

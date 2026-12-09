@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
 import sys
+import tomllib
 from dataclasses import replace
 from pathlib import Path
 
@@ -28,8 +30,23 @@ def repeats_arg(text: str) -> int:
     return value
 
 
+def _read_version() -> str:
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    if pyproject.is_file():
+        with pyproject.open("rb") as handle:
+            return tomllib.load(handle)["project"]["version"]
+    try:
+        return importlib.metadata.version("faultreplay-agent")
+    except importlib.metadata.PackageNotFoundError:
+        return "0.0.0"
+
+
+__version__ = _read_version()
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="faultreplay", description="Reduce event logs into pytest regressions.")
+    root.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subcommands = root.add_subparsers(dest="command", required=True)
     demo = subcommands.add_parser("demo", help="run the offline corridor light example")
     reduce = subcommands.add_parser("reduce", help="reduce a JSONL case using a Python adapter")
