@@ -45,6 +45,20 @@ regression="$(faultreplay current regression)" && python -m pytest -q "$regressi
 
 将生成的测试移入项目时，把 `original.jsonl`、`reduced.jsonl`、`initial_state.json` 和 `assertions.json` 一起复制到测试文件所在目录，并安装 FaultReplay Agent 和相应的模拟器适配器。源示例位于 `src/faultreplay/examples/corridor/`。
 
+## 贴近真实复杂度的 128 条日志示例：消息队列重试与过期提交故障
+
+为展示更大规模日志下的预算优势，[examples/queue-retry](examples/queue-retry/README.md) 构造了一个包含 **128 条记录（126 条回放输入 + 2 条历史输出）** 的消息队列 Worker 租约超时与过期提交（缺少 fencing token）故障场景，混入 6 类运维背景流量及共享相同事件类型的无关订单干扰事件，真正致障因果链仅为 4 条输入事件。
+
+![128 条消息队列重试日志上 FaultReplay 与 ddmin 的实测对比：FaultReplay 仅用 56 次回放完成 126 -> 4 验证缩减，ddmin 需要 426 次](docs/queue-retry-comparison.png)
+
+| 回放预算（`repeats=2`） | FaultReplay 离线缩减 | `ddmin` 基线 |
+| --- | --- | --- |
+| 30 | 剩余 6 条（`30/30`） | 剩余 94 条（`30/30`） |
+| 100（默认） | **保留 4 条（`56/100`，完成且逐条验证）** | 剩余 55 条（`100/100`，预算耗尽） |
+| 500 | **保留 4 条（`56/500`，完成且逐条验证）** | 保留 4 条（`426/500`，完成） |
+
+运行 `python examples/queue-retry/compare_ddmin.py` 可一键复现以上实测对比数据。
+
 ## 接入自己的事件日志
 
 JSONL 每行包含唯一的 `id`、非负整数 `offset_ms`、事件 `type` 和对象 `payload`。按 `offset_ms` 升序写入日志，同一时间戳的事件按文件顺序执行。`direction` 默认为 `input`。用 `"direction":"output"` 标记历史输出，供报告展示。每轮回放从初始状态的副本和 0 毫秒开始，按事件的原始偏移更新虚拟时钟并注入输入事件。
@@ -81,7 +95,19 @@ faultreplay reduce --events events.jsonl --initial-state initial_state.json --as
 
 ## 模型与回放预算
 
-添加 `--model my_app.model:suggest` 可启用模型建议。`suggest(system_prompt, message_json)` 接收运行时提示词，以及目标断言、当前事件的 ID 与摘要、当前观测和最近的回放结果。它返回形如 `{"remove_ids":["temp-01","temp-02"]}` 的 JSON 文本。程序校验建议并自行执行回放。模型加载失败、调用异常或建议无效时，使用确定性策略依次尝试事件类别、连续区段和逐条删除。
+FaultReplay 内置零三方依赖的 OpenAI 兼容 Responses API 适配器（`faultreplay.openai:suggest`），无需额外安装 SDK 即可开箱体验 LLM 辅助事件缩减：
+
+```sh
+OPENAI_API_KEY="sk-..." faultreplay demo --model faultreplay.openai:suggest
+```
+
+`faultreplay.openai:suggest` 支持以下环境变量：
+- `OPENAI_API_KEY`（必填）
+- `OPENAI_BASE_URL`（可选，默认 `https://api.openai.com/v1`，自动兼容误填的末尾 `/responses`）
+- `OPENAI_MODEL`（可选，默认 `gpt-4o-mini`）
+- `OPENAI_TIMEOUT`（可选正数秒数，默认 `45`）
+
+你也可以传入自定义的 `--model my_app.model:suggest` 回调函数。`suggest(system_prompt, message_json)` 接收运行时提示词，以及目标断言、当前事件的 ID 与摘要、当前观测和最近的回放结果。它返回形如 `{"remove_ids":["temp-01","temp-02"]}` 的 JSON 文本。程序校验建议并自行执行回放。模型加载失败、调用异常或建议无效时，使用确定性策略依次尝试事件类别、连续区段和逐条删除。
 
 `--max-replays` 默认是 100，包含基线、候选和最终复核的实际运行次数。每次判断默认回放两次，比较输出事件的时间、类型与内容。可用 `--replay-repeats` 增加次数。候选必须正常结束并稳定违反目标断言。异常或观测不一致时记为无法判定。基线无法稳定复现时，报告原始观测并结束。每次尝试删减前会预留一轮完整复核的预算。
 

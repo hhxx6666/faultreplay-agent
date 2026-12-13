@@ -1,0 +1,11 @@
+{
+  "target_assertion_id": "queue.commit_once",
+  "assertions": [
+    {
+      "id": "queue.commit_once",
+      "output_type": "order.commit:ord-4092",
+      "window_ms": [0, 10000],
+      "max_count": 1
+    }
+  ]
+}

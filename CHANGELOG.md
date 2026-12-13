@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.0 - 2026-12-13
+
+- Add built-in zero-dependency OpenAI Responses API adapter (`faultreplay.openai:suggest`) configured via `OPENAI_API_KEY`, `OPENAI_BASE_URL` (auto-stripping trailing `/responses`), `OPENAI_MODEL`, and `OPENAI_TIMEOUT`, with unredirected Bearer auth headers and strict JSON schema output.
+- Allow `faultreplay demo --model ...` so users can immediately test LLM-assisted reduction (including `--model faultreplay.openai:suggest`) on the built-in demo.
+- Add a 128-record (126-input) standalone message-queue lease-expiry & stale-commit example (`examples/queue-retry/`) with `compare_ddmin.py` and README comparison chart (`docs/queue-retry-comparison.png`) showing verified 126 -> 4 reduction in 56 replays vs 426 replays for `ddmin`.
+
 ## v0.3.0
 
 - Harden GitHub Actions CI with top-level `permissions: { contents: read }`, `actions/checkout@v7` (`persist-credentials: false`), `windows-latest` + `ubuntu-latest` matrix, Python 3.13 coverage, and `ruff check` static analysis.

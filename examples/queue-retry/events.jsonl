@@ -1,0 +1,128 @@
+{"id": "metrics-scrape-10", "offset_ms": 30, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 2}}
+{"id": "metrics-scrape-16", "offset_ms": 65, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 3}}
+{"id": "health-probe-08", "offset_ms": 100, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}
+{"id": "worker-heartbeat-12", "offset_ms": 205, "type": "worker.heartbeat", "payload": {"worker": "w-1", "load": 0.55}}
+{"id": "metrics-scrape-04", "offset_ms": 240, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 6}}
+{"id": "health-probe-04", "offset_ms": 275, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}
+{"id": "queue-poll_empty-19", "offset_ms": 310, "type": "queue.poll_empty", "payload": {"worker": "w-3", "partition": 3}}
+{"id": "lease-acquire-ord4081", "offset_ms": 410, "type": "queue.lease_acquire", "payload": {"job_id": "ord-4081", "worker": "w-2", "attempt": 1}}
+{"id": "config-poll-02", "offset_ms": 590, "type": "config.poll", "payload": {"revision": 42}}
+{"id": "config-poll-10", "offset_ms": 660, "type": "config.poll", "payload": {"revision": 44}}
+{"id": "worker-heartbeat-14", "offset_ms": 730, "type": "worker.heartbeat", "payload": {"worker": "w-3", "load": 0.15}}
+{"id": "queue-poll_empty-20", "offset_ms": 835, "type": "queue.poll_empty", "payload": {"worker": "w-4", "partition": 0}}
+{"id": "commit-ord4081", "offset_ms": 920, "type": "worker.commit", "payload": {"job_id": "ord-4081", "worker": "w-2", "attempt": 1}}
+{"id": "cache-evict-04", "offset_ms": 975, "type": "cache.evict", "payload": {"key": "sess-1004", "ttl_s": 60}}
+{"id": "health-probe-02", "offset_ms": 1080, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}
+{"id": "lease-acquire-ord4092", "offset_ms": 1120, "type": "queue.lease_acquire", "payload": {"job_id": "ord-4092", "worker": "w-1", "attempt": 1}}
+{"id": "worker-heartbeat-03", "offset_ms": 1150, "type": "worker.heartbeat", "payload": {"worker": "w-4", "load": 0.39}}
+{"id": "queue-poll_empty-07", "offset_ms": 1185, "type": "queue.poll_empty", "payload": {"worker": "w-3", "partition": 3}}
+{"id": "queue-poll_empty-18", "offset_ms": 1220, "type": "queue.poll_empty", "payload": {"worker": "w-2", "partition": 2}}
+{"id": "cache-evict-17", "offset_ms": 1255, "type": "cache.evict", "payload": {"key": "sess-1017", "ttl_s": 60}}
+{"id": "cache-evict-13", "offset_ms": 1290, "type": "cache.evict", "payload": {"key": "sess-1013", "ttl_s": 60}}
+{"id": "worker-heartbeat-13", "offset_ms": 1360, "type": "worker.heartbeat", "payload": {"worker": "w-2", "load": 0.63}}
+{"id": "health-probe-07", "offset_ms": 1500, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "health-probe-11", "offset_ms": 1535, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "metrics-scrape-21", "offset_ms": 1675, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 3}}
+{"id": "health-probe-09", "offset_ms": 1885, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "metrics-scrape-07", "offset_ms": 1990, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 4}}
+{"id": "health-probe-12", "offset_ms": 2025, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}
+{"id": "config-poll-05", "offset_ms": 2060, "type": "config.poll", "payload": {"revision": 43}}
+{"id": "queue-poll_empty-14", "offset_ms": 2130, "type": "queue.poll_empty", "payload": {"worker": "w-4", "partition": 2}}
+{"id": "cache-evict-02", "offset_ms": 2235, "type": "cache.evict", "payload": {"key": "sess-1002", "ttl_s": 60}}
+{"id": "health-probe-15", "offset_ms": 2270, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "queue-poll_empty-13", "offset_ms": 2375, "type": "queue.poll_empty", "payload": {"worker": "w-3", "partition": 1}}
+{"id": "config-poll-04", "offset_ms": 2445, "type": "config.poll", "payload": {"revision": 43}}
+{"id": "queue-poll_empty-05", "offset_ms": 2480, "type": "queue.poll_empty", "payload": {"worker": "w-4", "partition": 1}}
+{"id": "cache-evict-18", "offset_ms": 2550, "type": "cache.evict", "payload": {"key": "sess-1018", "ttl_s": 60}}
+{"id": "config-poll-07", "offset_ms": 2655, "type": "config.poll", "payload": {"revision": 43}}
+{"id": "metrics-scrape-15", "offset_ms": 2690, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 2}}
+{"id": "queue-poll_empty-01", "offset_ms": 2725, "type": "queue.poll_empty", "payload": {"worker": "w-3", "partition": 1}}
+{"id": "worker-heartbeat-18", "offset_ms": 2760, "type": "worker.heartbeat", "payload": {"worker": "w-3", "load": 0.47}}
+{"id": "queue-poll_empty-04", "offset_ms": 2795, "type": "queue.poll_empty", "payload": {"worker": "w-3", "partition": 0}}
+{"id": "health-probe-03", "offset_ms": 2900, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "worker-heartbeat-23", "offset_ms": 2935, "type": "worker.heartbeat", "payload": {"worker": "w-4", "load": 0.31}}
+{"id": "worker-heartbeat-19", "offset_ms": 2970, "type": "worker.heartbeat", "payload": {"worker": "w-4", "load": 0.55}}
+{"id": "metrics-scrape-03", "offset_ms": 3145, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 5}}
+{"id": "metrics-scrape-22", "offset_ms": 3250, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 4}}
+{"id": "metrics-scrape-23", "offset_ms": 3320, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 5}}
+{"id": "queue-poll_empty-09", "offset_ms": 3355, "type": "queue.poll_empty", "payload": {"worker": "w-2", "partition": 1}}
+{"id": "cache-evict-05", "offset_ms": 3390, "type": "cache.evict", "payload": {"key": "sess-1005", "ttl_s": 60}}
+{"id": "lease-expire-ord4092", "offset_ms": 3480, "type": "lease.expire", "payload": {"job_id": "ord-4092", "worker": "w-1"}}
+{"id": "metrics-scrape-01", "offset_ms": 3495, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 3}}
+{"id": "worker-heartbeat-21", "offset_ms": 3565, "type": "worker.heartbeat", "payload": {"worker": "w-2", "load": 0.15}}
+{"id": "queue-poll_empty-10", "offset_ms": 3635, "type": "queue.poll_empty", "payload": {"worker": "w-3", "partition": 2}}
+{"id": "queue-poll_empty-16", "offset_ms": 3705, "type": "queue.poll_empty", "payload": {"worker": "w-3", "partition": 0}}
+{"id": "health-probe-10", "offset_ms": 3880, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}
+{"id": "worker-heartbeat-08", "offset_ms": 3915, "type": "worker.heartbeat", "payload": {"worker": "w-1", "load": 0.23}}
+{"id": "queue-poll_empty-06", "offset_ms": 3950, "type": "queue.poll_empty", "payload": {"worker": "w-2", "partition": 2}}
+{"id": "metrics-scrape-09", "offset_ms": 3985, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 6}}
+{"id": "cache-evict-10", "offset_ms": 4160, "type": "cache.evict", "payload": {"key": "sess-1010", "ttl_s": 60}}
+{"id": "cache-evict-16", "offset_ms": 4300, "type": "cache.evict", "payload": {"key": "sess-1016", "ttl_s": 60}}
+{"id": "queue-poll_empty-15", "offset_ms": 4335, "type": "queue.poll_empty", "payload": {"worker": "w-2", "partition": 3}}
+{"id": "config-poll-11", "offset_ms": 4370, "type": "config.poll", "payload": {"revision": 44}}
+{"id": "worker-heartbeat-27", "offset_ms": 4405, "type": "worker.heartbeat", "payload": {"worker": "w-4", "load": 0.63}}
+{"id": "config-poll-01", "offset_ms": 4440, "type": "config.poll", "payload": {"revision": 42}}
+{"id": "worker-heartbeat-28", "offset_ms": 4475, "type": "worker.heartbeat", "payload": {"worker": "w-1", "load": 0.15}}
+{"id": "cache-evict-09", "offset_ms": 4510, "type": "cache.evict", "payload": {"key": "sess-1009", "ttl_s": 60}}
+{"id": "config-poll-08", "offset_ms": 4545, "type": "config.poll", "payload": {"revision": 44}}
+{"id": "worker-heartbeat-07", "offset_ms": 4580, "type": "worker.heartbeat", "payload": {"worker": "w-4", "load": 0.15}}
+{"id": "cache-evict-15", "offset_ms": 4755, "type": "cache.evict", "payload": {"key": "sess-1015", "ttl_s": 60}}
+{"id": "retry-dispatch-ord4092", "offset_ms": 4820, "type": "queue.retry_dispatch", "payload": {"job_id": "ord-4092", "worker": "w-2", "attempt": 2}}
+{"id": "history-commit-01", "offset_ms": 4820, "type": "order.commit:ord-4092", "payload": {"job_id": "ord-4092", "worker": "w-2", "attempt": 2}, "direction": "output"}
+{"id": "cache-evict-03", "offset_ms": 4860, "type": "cache.evict", "payload": {"key": "sess-1003", "ttl_s": 60}}
+{"id": "cache-evict-12", "offset_ms": 4895, "type": "cache.evict", "payload": {"key": "sess-1012", "ttl_s": 60}}
+{"id": "worker-heartbeat-02", "offset_ms": 4930, "type": "worker.heartbeat", "payload": {"worker": "w-3", "load": 0.31}}
+{"id": "worker-heartbeat-04", "offset_ms": 5000, "type": "worker.heartbeat", "payload": {"worker": "w-1", "load": 0.47}}
+{"id": "cache-evict-14", "offset_ms": 5035, "type": "cache.evict", "payload": {"key": "sess-1014", "ttl_s": 60}}
+{"id": "worker-heartbeat-16", "offset_ms": 5105, "type": "worker.heartbeat", "payload": {"worker": "w-1", "load": 0.31}}
+{"id": "config-poll-09", "offset_ms": 5175, "type": "config.poll", "payload": {"revision": 44}}
+{"id": "metrics-scrape-11", "offset_ms": 5210, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 3}}
+{"id": "queue-poll_empty-11", "offset_ms": 5245, "type": "queue.poll_empty", "payload": {"worker": "w-4", "partition": 3}}
+{"id": "metrics-scrape-06", "offset_ms": 5315, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 3}}
+{"id": "metrics-scrape-14", "offset_ms": 5490, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 6}}
+{"id": "cache-evict-07", "offset_ms": 5525, "type": "cache.evict", "payload": {"key": "sess-1007", "ttl_s": 60}}
+{"id": "metrics-scrape-02", "offset_ms": 5700, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 4}}
+{"id": "config-poll-12", "offset_ms": 5735, "type": "config.poll", "payload": {"revision": 45}}
+{"id": "worker-heartbeat-15", "offset_ms": 5840, "type": "worker.heartbeat", "payload": {"worker": "w-4", "load": 0.23}}
+{"id": "metrics-scrape-12", "offset_ms": 5875, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 4}}
+{"id": "queue-poll_empty-02", "offset_ms": 5945, "type": "queue.poll_empty", "payload": {"worker": "w-4", "partition": 2}}
+{"id": "queue-poll_empty-08", "offset_ms": 6085, "type": "queue.poll_empty", "payload": {"worker": "w-4", "partition": 0}}
+{"id": "cache-evict-11", "offset_ms": 6120, "type": "cache.evict", "payload": {"key": "sess-1011", "ttl_s": 60}}
+{"id": "worker-heartbeat-20", "offset_ms": 6295, "type": "worker.heartbeat", "payload": {"worker": "w-1", "load": 0.63}}
+{"id": "stale-commit-ord4092", "offset_ms": 6310, "type": "worker.commit", "payload": {"job_id": "ord-4092", "worker": "w-1", "attempt": 1}}
+{"id": "history-commit-02", "offset_ms": 6310, "type": "order.commit:ord-4092", "payload": {"job_id": "ord-4092", "worker": "w-1", "attempt": 1}, "direction": "output"}
+{"id": "worker-heartbeat-25", "offset_ms": 6365, "type": "worker.heartbeat", "payload": {"worker": "w-2", "load": 0.47}}
+{"id": "cache-evict-01", "offset_ms": 6575, "type": "cache.evict", "payload": {"key": "sess-1001", "ttl_s": 60}}
+{"id": "worker-heartbeat-10", "offset_ms": 6715, "type": "worker.heartbeat", "payload": {"worker": "w-3", "load": 0.39}}
+{"id": "worker-heartbeat-05", "offset_ms": 6750, "type": "worker.heartbeat", "payload": {"worker": "w-2", "load": 0.55}}
+{"id": "metrics-scrape-18", "offset_ms": 6785, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 5}}
+{"id": "metrics-scrape-05", "offset_ms": 6820, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 2}}
+{"id": "worker-heartbeat-22", "offset_ms": 7030, "type": "worker.heartbeat", "payload": {"worker": "w-3", "load": 0.23}}
+{"id": "metrics-scrape-17", "offset_ms": 7170, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 4}}
+{"id": "lease-acquire-ord4095", "offset_ms": 7180, "type": "queue.lease_acquire", "payload": {"job_id": "ord-4095", "worker": "w-3", "attempt": 1}}
+{"id": "config-poll-03", "offset_ms": 7310, "type": "config.poll", "payload": {"revision": 42}}
+{"id": "cache-evict-06", "offset_ms": 7415, "type": "cache.evict", "payload": {"key": "sess-1006", "ttl_s": 60}}
+{"id": "cache-evict-08", "offset_ms": 7450, "type": "cache.evict", "payload": {"key": "sess-1008", "ttl_s": 60}}
+{"id": "queue-poll_empty-03", "offset_ms": 7485, "type": "queue.poll_empty", "payload": {"worker": "w-2", "partition": 3}}
+{"id": "worker-heartbeat-11", "offset_ms": 7590, "type": "worker.heartbeat", "payload": {"worker": "w-4", "load": 0.47}}
+{"id": "worker-heartbeat-09", "offset_ms": 7625, "type": "worker.heartbeat", "payload": {"worker": "w-2", "load": 0.31}}
+{"id": "worker-heartbeat-24", "offset_ms": 7660, "type": "worker.heartbeat", "payload": {"worker": "w-1", "load": 0.39}}
+{"id": "worker-heartbeat-26", "offset_ms": 7695, "type": "worker.heartbeat", "payload": {"worker": "w-3", "load": 0.55}}
+{"id": "config-poll-06", "offset_ms": 7730, "type": "config.poll", "payload": {"revision": 43}}
+{"id": "health-probe-13", "offset_ms": 7800, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "health-probe-05", "offset_ms": 7835, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "worker-heartbeat-01", "offset_ms": 8150, "type": "worker.heartbeat", "payload": {"worker": "w-2", "load": 0.23}}
+{"id": "health-probe-01", "offset_ms": 8185, "type": "health.probe", "payload": {"node": "broker-2", "ok": true}}
+{"id": "metrics-scrape-20", "offset_ms": 8290, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 2}}
+{"id": "health-probe-16", "offset_ms": 8325, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}
+{"id": "commit-ord4095", "offset_ms": 8340, "type": "worker.commit", "payload": {"job_id": "ord-4095", "worker": "w-3", "attempt": 1}}
+{"id": "worker-heartbeat-06", "offset_ms": 8500, "type": "worker.heartbeat", "payload": {"worker": "w-3", "load": 0.63}}
+{"id": "metrics-scrape-08", "offset_ms": 8570, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 5}}
+{"id": "metrics-scrape-19", "offset_ms": 8675, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 6}}
+{"id": "metrics-scrape-24", "offset_ms": 8745, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 6}}
+{"id": "queue-poll_empty-17", "offset_ms": 8850, "type": "queue.poll_empty", "payload": {"worker": "w-4", "partition": 1}}
+{"id": "health-probe-06", "offset_ms": 9060, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}
+{"id": "metrics-scrape-13", "offset_ms": 9095, "type": "metrics.scrape", "payload": {"collector": "prom-01", "queue_depth": 5}}
+{"id": "queue-poll_empty-12", "offset_ms": 9235, "type": "queue.poll_empty", "payload": {"worker": "w-2", "partition": 0}}
+{"id": "worker-heartbeat-17", "offset_ms": 9445, "type": "worker.heartbeat", "payload": {"worker": "w-2", "load": 0.39}}
+{"id": "health-probe-14", "offset_ms": 9515, "type": "health.probe", "payload": {"node": "broker-1", "ok": true}}

@@ -58,12 +58,12 @@ def parser() -> argparse.ArgumentParser:
         subcommand.add_argument("--max-replays", type=nonnegative_arg, default=100)
         subcommand.add_argument("--replay-repeats", type=repeats_arg, default=STABILITY_RUNS,
                                 help="require this many matching replays for each check (default: 2)")
+        subcommand.add_argument("--model", help="optional module:callable accepting system prompt and JSON message")
     reduce.add_argument("--events", type=Path, required=True)
     reduce.add_argument("--initial-state", type=Path, required=True)
     reduce.add_argument("--assertions", type=Path, required=True)
     reduce.add_argument("--simulator", required=True, help="module:adapter to reproduce the failure")
     reduce.add_argument("--regression-simulator", help="module:adapter used by the exported test by default")
-    reduce.add_argument("--model", help="optional module:callable accepting system prompt and JSON message")
     return root
 
 
@@ -88,7 +88,6 @@ def main(argv: list[str] | None = None) -> int:
         args.assertions = example / "assertions.json"
         args.simulator = "faultreplay.corridor:BUGGY"
         args.regression_simulator = "faultreplay.corridor:FIXED"
-        args.model = None
 
     regression_simulator = args.regression_simulator or args.simulator
     try:

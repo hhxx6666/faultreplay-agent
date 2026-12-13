@@ -56,6 +56,18 @@ jobs:
           status=0
           python -m pytest -q "$regression" -p faultreplay.pytest_plugin --faultreplay-simulator webhook_adapter:BUGGY || status=$?
           test "$status" -eq 1
+      - name: Replay the 128-record queue-retry example from outside the checkout
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/queue-retry"
+          cp -r examples/queue-retry "$RUNNER_TEMP/queue-retry"
+          cd "$RUNNER_TEMP/queue-retry"
+          python -m faultreplay reduce --events events.jsonl --initial-state state.json --assertions assertions.json --simulator queue_adapter:BUGGY --regression-simulator queue_adapter:FIXED --max-replays 100 --output replay-result
+          regression="$(python -m faultreplay current regression --output replay-result)"
+          python -m pytest -q "$regression"
+          status=0
+          python -m pytest -q "$regression" -p faultreplay.pytest_plugin --faultreplay-simulator queue_adapter:BUGGY || status=$?
+          test "$status" -eq 1
 
   release-candidate:
     runs-on: ubuntu-latest

@@ -45,9 +45,23 @@ regression="$(faultreplay current regression)" && python -m pytest -q "$regressi
 
 To move the generated test into your own project, copy `original.jsonl`, `reduced.jsonl`, `initial_state.json` and `assertions.json` next to the test file, and install FaultReplay Agent plus the matching simulator adapter. The source example lives in `src/faultreplay/examples/corridor/`.
 
+## Realistic 128-record scale example: message-queue retry & stale commit
+
+For a larger workload closer to production logs, [examples/queue-retry](examples/queue-retry/README.md) models a worker pool with 128 captured records (126 replay inputs across 6 background categories + unrelated jobs sharing `queue.lease_acquire` / `worker.commit` + 4 causal events for a lease-expiry / stale-commit fencing bug).
+
+![FaultReplay vs ddmin on the 128-record queue-retry workload: 126 inputs reduced to 4 causal events in 56 replays vs 426 replays for ddmin](docs/queue-retry-comparison.png)
+
+| Replay budget (`repeats=2`) | FaultReplay offline | `ddmin` baseline |
+| --- | --- | --- |
+| 30 | 6 events left (`30/30`) | 94 events left (`30/30`) |
+| 100 (default) | **4 events (`56/100`, complete & verified)** | 55 events left (`100/100`, budget exhausted) |
+| 500 | **4 events (`56/500`, complete & verified)** | 4 events (`426/500`, complete) |
+
+Reproduce the comparison locally with `python examples/queue-retry/compare_ddmin.py`.
+
 ## Bring your own event log
 
-[Try the standalone webhook example](examples/webhook-service/README.md) to start with an application module outside the installed package and run the generated regression against its buggy and fixed versions.
+[Try the standalone webhook example](examples/webhook-service/README.md) or the [128-record queue-retry example](examples/queue-retry/README.md) to start with an application module outside the installed package and run the generated regression against its buggy and fixed versions.
 
 Each JSONL line carries a unique `id`, a non-negative integer `offset_ms`, an event `type` and an object `payload`. Write the log in ascending `offset_ms`; events sharing a timestamp run in file order. `direction` defaults to `input`. Mark past outputs with `"direction":"output"` so the report can show them. Every replay starts from a copy of the initial state at 0 ms, advances a virtual clock to each event's original offset and injects the input.
 
@@ -83,7 +97,19 @@ Use `faultreplay current report --output replay-result` to print the absolute pa
 
 ## Models and replay budget
 
-Add `--model my_app.model:suggest` to let a model propose removals. `suggest(system_prompt, message_json)` receives the runtime prompt along with the target assertion, the current event ids and summaries, the current observation and the latest replay results. It returns JSON text shaped like `{"remove_ids":["temp-01","temp-02"]}`. The program validates the suggestion and runs the replays itself. If the model cannot be loaded, raises, or suggests something invalid, a deterministic strategy takes over and tries event categories, contiguous spans and single-event deletions in turn.
+FaultReplay ships with a zero-dependency OpenAI-compatible Responses API adapter (`faultreplay.openai:suggest`), so you can try LLM-assisted reduction out of the box without installing any extra SDK:
+
+```sh
+OPENAI_API_KEY="sk-..." faultreplay demo --model faultreplay.openai:suggest
+```
+
+Environment variables supported by `faultreplay.openai:suggest`:
+- `OPENAI_API_KEY` (required)
+- `OPENAI_BASE_URL` (optional, default `https://api.openai.com/v1`; a trailing `/responses` path is normalized automatically)
+- `OPENAI_MODEL` (optional, default `gpt-4o-mini`)
+- `OPENAI_TIMEOUT` (optional positive seconds, default `45`)
+
+You can also pass your own `--model my_app.model:suggest` callback. `suggest(system_prompt, message_json)` receives the runtime prompt along with the target assertion, the current event ids and summaries, the current observation and the latest replay results. It returns JSON text shaped like `{"remove_ids":["temp-01","temp-02"]}`. The program validates the suggestion and runs the replays itself. If the model cannot be loaded, raises, or suggests something invalid, a deterministic strategy takes over and tries event categories, contiguous spans and single-event deletions in turn.
 
 `--max-replays` defaults to 100 and counts every actual replay, including baseline, candidate and final checks. Each check runs twice by default, comparing the timing, type and content of emitted events. Use `--replay-repeats` to require more matching runs. A candidate must finish cleanly and violate the target assertion consistently. Errors or differences make the check undetermined. If the baseline fails to reproduce reliably, the report records its observations and stops. The reducer reserves a full repeat check before attempting any deletion.
 
