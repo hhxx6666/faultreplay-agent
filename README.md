@@ -129,6 +129,16 @@ The command above reduced all three deterministic cases from 27 inputs to 3 in 4
 
 GitHub Actions runs `ruff` static checks, the test suite, the offline demo and the generated regression test on Ubuntu and Windows across Python 3.11, 3.12 and 3.13. The suite uses a stub model to exercise suggestions, replay feedback and the offline fallback, and it verifies that the exported test fails on the buggy simulator and passes on the fixed one.
 
+## Running without cloning
+
+The wheel attached to the GitHub release runs the demo directly, and that is the path CI verifies:
+
+```sh
+uvx --from https://github.com/hhxx6666/faultreplay-agent/releases/download/v0.4.0/faultreplay_agent-0.4.0-py3-none-any.whl faultreplay demo
+```
+
+If the package is published to PyPI later, the shorter form `uvx --from faultreplay-agent faultreplay demo` works too. Until a PyPI project exists that form fails with *no matching distribution*, so use the release URL above.
+
 ## Publishing to PyPI
 
 `.github/workflows/publish.yml` is triggered manually (`workflow_dispatch`) so publishing to PyPI always requires explicit confirmation. Before running it for the first time:
@@ -137,12 +147,5 @@ GitHub Actions runs `ruff` static checks, the test suite, the offline demo and t
 2. Create a GitHub Actions Environment named `pypi` in repository settings.
 3. Register `.github/workflows/publish.yml` as a PyPI Trusted Publisher bound to this repository and the `pypi` environment.
 
-After publishing to PyPI, the demo can also be run without cloning:
-
-```sh
-uvx --from faultreplay-agent faultreplay demo
-```
-
 ## License
-
 [MIT](LICENSE)

@@ -140,11 +140,15 @@ GitHub Actions 在 Ubuntu 和 Windows 的 Python 3.11、3.12 与 3.13 上运行 
 2. 在 GitHub 仓库设置中创建名为 `pypi` 的 Environment。
 3. 在 PyPI 登记 `.github/workflows/publish.yml` 与 `pypi` Environment 的 OIDC Trusted Publisher。
 
-发布到 PyPI 后，也可免克隆直接试用：
+## 免克隆运行
+
+GitHub Release 里的 wheel 可以直接跑 demo，这也是 CI 验证的路径：
 
 ```sh
-uvx --from faultreplay-agent faultreplay demo
+uvx --from https://github.com/hhxx6666/faultreplay-agent/releases/download/v0.4.0/faultreplay_agent-0.4.0-py3-none-any.whl faultreplay demo
 ```
+
+以后把包发到 PyPI，就能用更短的 `uvx --from faultreplay-agent faultreplay demo`；在 PyPI 项目存在之前，这种写法会报找不到包，用上面的 release 地址即可。
 
 ## 许可
 
