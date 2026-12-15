@@ -106,7 +106,7 @@ OPENAI_API_KEY="sk-..." faultreplay demo --model faultreplay.openai:suggest
 Environment variables supported by `faultreplay.openai:suggest`:
 - `OPENAI_API_KEY` (required)
 - `OPENAI_BASE_URL` (optional, default `https://api.openai.com/v1`; a trailing `/responses` path is normalized automatically)
-- `OPENAI_MODEL` (optional, default `gpt-4o-mini`)
+- `OPENAI_MODEL` (optional, default `gpt-5.4-mini`)
 - `OPENAI_TIMEOUT` (optional positive seconds, default `45`)
 
 You can also pass your own `--model my_app.model:suggest` callback. `suggest(system_prompt, message_json)` receives the runtime prompt along with the target assertion, the current event ids and summaries, the current observation and the latest replay results. It returns JSON text shaped like `{"remove_ids":["temp-01","temp-02"]}`. The program validates the suggestion and runs the replays itself. If the model cannot be loaded, raises, or suggests something invalid, a deterministic strategy takes over and tries event categories, contiguous spans and single-event deletions in turn.

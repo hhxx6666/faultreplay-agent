@@ -131,6 +131,8 @@ def test_cli_demo_supports_builtin_openai_adapter_and_offline_fallback(tmp_path,
     monkeypatch.setattr(openai_adapter, "urlopen", fake_urlopen)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-demo-test")
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    assert openai_adapter.DEFAULT_OPENAI_MODEL == "gpt-5.4-mini"
 
     out_ok = tmp_path / "openai-ok"
     assert main(["demo", "--model", "faultreplay.openai:suggest", "--output", str(out_ok)]) == 0

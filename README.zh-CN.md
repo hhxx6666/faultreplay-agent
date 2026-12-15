@@ -104,7 +104,7 @@ OPENAI_API_KEY="sk-..." faultreplay demo --model faultreplay.openai:suggest
 `faultreplay.openai:suggest` 支持以下环境变量：
 - `OPENAI_API_KEY`（必填）
 - `OPENAI_BASE_URL`（可选，默认 `https://api.openai.com/v1`，自动兼容误填的末尾 `/responses`）
-- `OPENAI_MODEL`（可选，默认 `gpt-4o-mini`）
+- `OPENAI_MODEL`（可选，默认 `gpt-5.4-mini`）
 - `OPENAI_TIMEOUT`（可选正数秒数，默认 `45`）
 
 你也可以传入自定义的 `--model my_app.model:suggest` 回调函数。`suggest(system_prompt, message_json)` 接收运行时提示词，以及目标断言、当前事件的 ID 与摘要、当前观测和最近的回放结果。它返回形如 `{"remove_ids":["temp-01","temp-02"]}` 的 JSON 文本。程序校验建议并自行执行回放。模型加载失败、调用异常或建议无效时，使用确定性策略依次尝试事件类别、连续区段和逐条删除。

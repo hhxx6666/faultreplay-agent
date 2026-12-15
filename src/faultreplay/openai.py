@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 from .replay import InputError
 
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
-DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+DEFAULT_OPENAI_MODEL = "gpt-5.4-mini"
 DEFAULT_TIMEOUT_SECONDS = 45.0
 
 REMOVAL_SCHEMA = {

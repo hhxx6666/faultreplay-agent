@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1 - 2026-12-15
+
+- The default `OPENAI_MODEL` is now `gpt-5.4-mini`, the same default touch-to-act uses, so a host with `OPENAI_API_KEY` set but no model configured runs both tools on the same model.
+
 ## v0.4.0 - 2026-12-13
 
 - Add built-in zero-dependency OpenAI Responses API adapter (`faultreplay.openai:suggest`) configured via `OPENAI_API_KEY`, `OPENAI_BASE_URL` (auto-stripping trailing `/responses`), `OPENAI_MODEL`, and `OPENAI_TIMEOUT`, with unredirected Bearer auth headers and strict JSON schema output.
